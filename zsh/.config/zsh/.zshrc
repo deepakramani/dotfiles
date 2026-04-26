@@ -1,3 +1,6 @@
+#disable omz update. Use `omz update` manually.
+zstyle ':omz:update' mode disabled
+
 # Set any helper functions used by your antidote config.
 function is-macos() {
   [[ $OSTYPE == darwin* ]]
@@ -25,7 +28,9 @@ fi
 #to update plugins, use `antidote update`
 
 # Completion for kitty
-kitty + complete setup zsh | source /dev/stdin
+if command -v kitty >/dev/null 2>&1; then
+  kitty + complete setup zsh | source /dev/stdin
+fi
 export OPENSSL_ROOT_DIR=/opt/homebrew/opt/openssl@1.1
 
 # complete -o nospace -C /opt/homebrew/bin/terraform terraform
@@ -65,4 +70,10 @@ if [ -f '/Users/dross/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/dross/goo
 
 # The next line enables shell command completion for gcloud.
 if [ -f '/Users/dross/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/dross/google-cloud-sdk/completion.zsh.inc'; fi
+
+
+alias astart='cd airflow && astro dev start && cd ..'
+alias astop='cd airflow && astro dev stop & cd ..'
+alias abash='cd airflow && astro dev bash'
+alias nvim-exp='NVIM_APPNAME=nvim-exp nvim'
 

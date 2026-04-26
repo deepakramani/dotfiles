@@ -10,9 +10,8 @@
             "window.inactiveBorder": "#0000ff"
         }
     },
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    // "editor.defaultFormatter": "esbenp.prettier-vscode",
     "prettier.tabWidth": 4,
-
     "editor.bracketPairColorization.enabled": true,
     "editor.guides.bracketPairs": "active",
     "editor.cursorBlinking": "smooth",
@@ -24,13 +23,11 @@
     "editor.fontSize": 16,
     "editor.formatOnSave": true,
     "editor.formatOnPaste": true,
-
     "terminal.integrated.fontSize": 16,
     "files.autoSave": "afterDelay",
     "files.autoSaveDelay": 10000,
     "search.showLineNumbers": true,
     "telemetry.telemetryLevel": "off",
-
     "vim.leader": "<space>",
     "vim.enableNeovim": true,
     "vim.surround": true,
@@ -40,34 +37,59 @@
     "vim.cursorStylePerMode.visual": "block",
     "vim.insertModeKeyBindings": [
         {
-            "before": ["j", "k"],
-            "after": ["<Esc>"]
+            "before": [
+                "j",
+                "k"
+            ],
+            "after": [
+                "<Esc>"
+            ]
         }
     ],
     "vim.normalModeKeyBindingsNonRecursive": [
         {
-            "before": ["<leader>", "w"],
-            "commands": ["workbench.action.splitEditor"]
+            "before": [
+                "<leader>",
+                "w"
+            ],
+            "commands": [
+                "workbench.action.splitEditor"
+            ]
         },
         {
-            "before": ["<leader>", "e"],
-            "commands": ["workbench.action.toggleSidebarVisibility"]
+            "before": [
+                "<leader>",
+                "e"
+            ],
+            "commands": [
+                "workbench.action.toggleSidebarVisibility"
+            ]
         }
     ],
     "vim.visualModeKeyBindings": [
         {
-            "before": [">"],
-            "after": [">", "g", "v"]
+            "before": [
+                ">"
+            ],
+            "after": [
+                ">",
+                "g",
+                "v"
+            ]
         },
         {
-            "before": ["<"],
-            "after": ["<", "g", "v"]
+            "before": [
+                "<"
+            ],
+            "after": [
+                "<",
+                "g",
+                "v"
+            ]
         }
     ],
     "editor.lineNumbers": "relative",
-
     "terminal.integrated.inheritEnv": false,
-
     // Intellisense
     "editor.suggestSelection": "recentlyUsed",
     "editor.parameterHints.enabled": true,
@@ -96,8 +118,11 @@
     "sqltools.useNodeRuntime": true,
     "[python]": {
         "editor.defaultFormatter": "charliermarsh.ruff"
-    }
-
+    },
+    "terminal.integrated.copyOnSelection": true,
+    "Prettier-SQL.keywordCase": "upper",
+    "editor.multiCursorModifier": "ctrlCmd",
+    "github.copilot.chat.localeOverride": "en",
     //Jupyter plots barely visible in dark theme background. https://stackoverflow.com/a/66601351/13539744
     // "jupyter.runStartupCommands": [
     //     "import matplotlib.pyplot as plt",

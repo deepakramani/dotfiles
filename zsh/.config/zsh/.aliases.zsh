@@ -36,6 +36,7 @@ alias checkout='git checkout'
 alias bcheckout='git checkout -b'
 alias clone='git clone'
 alias commit='git commit -m'
+alias gd='git diff'
 alias fetch='git fetch'
 alias pull='git pull origin'
 alias push='git push -u origin'
@@ -73,8 +74,12 @@ alias tfaa='tofu apply -auto-approve'
 alias tfd='tofu destroy'
 alias tfdocs='terraform-docs markdown table . > README_tf.md'
 
-# for docker-compose
+# for docker
 alias dc='docker-compose'
+alias dpsa='docker ps -a'
+alias dps='docker ps'
+alias dimg='docker images'
+
 
 #for airflow/astro
 alias adl='airflow dags list'

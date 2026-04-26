@@ -55,3 +55,6 @@ ohmyzsh/ohmyzsh path:plugins/brew conditional:is-macos
 # aliases for pipenv
 # ohmyzsh/ohmyzsh path:plugins/pipenv
 
+#aliases for astro uv
+# ohmyzsh/ohmyzsh path:plugins/uv
+
