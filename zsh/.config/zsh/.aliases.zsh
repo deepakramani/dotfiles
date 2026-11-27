@@ -13,13 +13,17 @@ alias lart='ls -1Fcart'
 alias lrt='ls -1Fcrt'
 
 alias cd..="cd .."
+alias ..="cd .."
 alias cd2.="cd ../.."
+alias ...="cd ../.."
 alias cd3.="cd ../../.."
 alias cd4.="cd ../../../.."
 alias py="python3"
 alias vim="nvim"
 alias cls='clear' 
 alias owd='pwd'
+alias pws='pwd'
+alias ows='pwd'
 
 # confirm before overwriting something
 alias cp="cp -i"
@@ -77,16 +81,30 @@ alias tfdocs='terraform-docs markdown table . > README_tf.md'
 # for docker
 alias dc='docker-compose'
 alias dpsa='docker ps -a'
+alias dspa='docker ps -a'
 alias dps='docker ps'
 alias dimg='docker images'
+alias dim='docker image'
+alias dvols='docker volume ls'
+alias dvol='docker volume'
+alias dbuild='docker build'
+alias dnets='docker network ls'
+alias dnet='docker network'
+alias drun='docker run --rm -d'
+alias dstop='docker stop'
+alias dexec='docker exec -it'
 
+# for Colima
+alias cstart='colima start'
+alias cstop='colima stop'
+alias cstatus='colima status'
 
 #for airflow/astro
 alias adl='airflow dags list'
-alias ads='astro dev start'
-alias adst='astro dev stop'
-alias adbs='astro dev bash'
+alias ads='(cd airflow && astro dev start)'
+alias adst='(cd airflow && astro dev stop)'
 alias adps='astro dev ps'
+alias abash='(cd airflow && astro dev bash)'
 
 # for pipenv
 alias ppi='pipenv install'
@@ -94,7 +112,7 @@ alias pps='pipenv shell'
 
 # kitty terminal emulator
 alias icat='kitty icat'
-alias filediff='git difftool --no-symlinks --dir-diff'
+alias fdiff='git difftool --no-symlinks --dir-diff'
 
 # for mac
 alias showfiles='defaults write com.apple.finder AppleShowAllFiles YES; killall Finder /System/Library/CoreServices/Finder.app'

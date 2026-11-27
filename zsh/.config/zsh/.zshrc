@@ -1,17 +1,17 @@
-#disable omz update. Use `omz update` manually.
-zstyle ':omz:update' mode disabled
-
 # Set any helper functions used by your antidote config.
 function is-macos() {
   [[ $OSTYPE == darwin* ]]
 }
 
 #Prevent history from storing secrets, keys. Start with a space before the command to make history ignore it.
-export HIST_IGNORE="(ls*|cat*|*AWS*|*SECRET*|*KEY*|*PASS*|*DBT_*|*SNOWFLAKE_*)"
+HISTORY_IGNORE="(ls*|cat*|*AWS*|*SECRET*|*KEY*|*PASS*|*DBT_*|*SNOWFLAKE_*|*DEEPSEEK_*)"
 setopt HIST_IGNORE_SPACE
 
-zstyle ':plugin:ez-compinit' 'compstyle' 'zshzoo'
-zstyle ':plugin:ez-compinit' 'use-cache' 'yes'
+export CLICOLOR=1
+export LSCOLORS=gxFxCxDxBxegedabagaced
+
+zstyle ':plugin:ez-compinit' compstyle zshzoo
+zstyle ':plugin:ez-compinit' use-cache yes
 
 # Activate antidote for zsh plugins. Refer https://getantidote.github.io/install
 source $(brew --prefix)/opt/antidote/share/antidote/antidote.zsh
@@ -23,7 +23,7 @@ if [ -f $ZDOTDIR/.zsh_plugins.txt ]; then
 fi
 
 #to know antidote home, use `antidote home`
-#to clear out zsh plugins, use `rm -rf $(antidote home) && rm ~/.zsh_plugins.zsh`
+#to clear out zsh plugins, use `rm -rf $(antidote home) && rm ~/.config/zsh/.zsh_plugins.zsh`
 #to list installed plugins, use `antidote list`
 #to update plugins, use `antidote update`
 
@@ -35,45 +35,28 @@ export OPENSSL_ROOT_DIR=/opt/homebrew/opt/openssl@1.1
 
 # complete -o nospace -C /opt/homebrew/bin/terraform terraform
 
+# Example: Use a subtle green background for found matches
+export HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=green,fg=black,bold'
+
+# Example: Use a less alarming yellow for not found
+export HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_NOT_FOUND='bg=yellow,fg=black'
+
 # for zsh-history-search plugin. Movement setting.
 zle -N history-beginning-search-backward-end history-search-end
 zle -N history-beginning-search-forward-end history-search-end
-bindkey "^[[A" history-beginning-search-backward
-bindkey "^[[B" history-beginning-search-forward
+bindkey '^[[A' history-substring-search-up
+bindkey '^[[B' history-substring-search-down
 
-# >>> conda initialise >>>
-# !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/Users/dross/miniforge3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then eval "$__conda_setup"
-else
-    if [ -f "/Users/dross/miniforge3/etc/profile.d/conda.sh" ]; then
-        . "/Users/dross/miniforge3/etc/profile.d/conda.sh"
-    else
-        export PATH="/Users/dross/miniforge3/bin:$PATH"
-    fi
-fi
-unset __conda_setup
-
-if [ -f "/Users/dross/miniforge3/etc/profile.d/mamba.sh" ]; then
-    . "/Users/dross/miniforge3/etc/profile.d/mamba.sh"
-fi
-# <<< conda initialise <<<
-
+export DOCKER_CONFIG="$HOME/.config/docker"
 export PATH="/opt/homebrew/opt/curl/bin:$PATH"
 export PATH='/Users/dross/.duckdb/cli/latest':$PATH
+export PATH="/opt/homebrew/opt/rsync/bin:$PATH"
 export PATH="$(brew --prefix git)/bin:$PATH"
-export GOOGLE_APPLICATION_CREDENTIALS="/Users/dross/.ssh/dbt_bikeshop_insights/learn-apache-443615-88e9cafab79f.json"
-
+eval "$(uv generate-shell-completion zsh)"
 
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f '/Users/dross/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/dross/google-cloud-sdk/path.zsh.inc'; fi
 
 # The next line enables shell command completion for gcloud.
 if [ -f '/Users/dross/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/dross/google-cloud-sdk/completion.zsh.inc'; fi
-
-
-alias astart='cd airflow && astro dev start && cd ..'
-alias astop='cd airflow && astro dev stop & cd ..'
-alias abash='cd airflow && astro dev bash'
-alias nvim-exp='NVIM_APPNAME=nvim-exp nvim'
 

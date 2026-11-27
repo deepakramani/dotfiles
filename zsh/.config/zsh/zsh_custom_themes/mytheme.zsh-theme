@@ -1,141 +1,96 @@
-# My custom theme for oh-my-zsh. Customised for seashell kitty theme.
+# My custom theme. Customised for seashell kitty theme.
 # Author: Deepak Ramani
 
 unset PROMPT RPROMPT
 
-# https://www.ditig.com/256-colors-cheat-sheet
-# local indianred=%F{131}
-# local orangered1=%F{202}
-# local palegreen3=%F{77}
-# local darkgoldenrod=%F{136}
-# local darkorange3=%F{166}
-# local teal=%F{6}
-# local green3=%F{40}
-# local slateblue1=%F{99}
-# local yellow1=%F{226}
-# local red3=%F{160}
-# local yellow_bold=%F{11} # yellow and green colors don't appear for seashell custom kitty theme.
-# local green_bold=%F{10}
+autoload -U colors && colors
 
 # Use this link to configure theme further - https://thevaluable.dev/zsh-install-configure-mouseless/
 
 
-
-# Git info.
-ZSH_THEME_GIT_PROMPT_PREFIX="git:"
-ZSH_THEME_GIT_PROMPT_SUFFIX="%{$reset_color%}"
-ZSH_THEME_GIT_PROMPT_CLEAN="%{$green3%}✔"
-ZSH_THEME_GIT_PROMPT_DIRTY="%{$indianred%}✘"
-
-# Git status.
-ZSH_THEME_GIT_PROMPT_ADDED="%{$green3%}+"
-ZSH_THEME_GIT_PROMPT_DELETED="%{$indianred%}-"
-ZSH_THEME_GIT_PROMPT_MODIFIED="%{$palegreen3%}*"
-ZSH_THEME_GIT_PROMPT_RENAMED="%{$darkgoldenrod%}>"
-ZSH_THEME_GIT_PROMPT_UNMERGED="%{$darkorange3%}="
-ZSH_THEME_GIT_PROMPT_UNTRACKED="%{$teal%}?"
-
-# Git sha.
-ZSH_THEME_GIT_PROMPT_SHA_BEFORE="[%{$darkorange3%}"
-ZSH_THEME_GIT_PROMPT_SHA_AFTER="%{$reset_color%}]"
-
-#antidote is inconsitent with running git zfunctions. So custom function it is.
-function git_prompt_status {
-    # Get the status of the repository
-    local git_status_output=$(git status --porcelain=v1 2>/dev/null)
-
-    # Initialize an empty string to hold status symbols
-    local status_symbols=""
-
-    # Check for added files (staged)
-    if [[ -n $(echo "$git_status_output" | grep "^A") ]]; then
-        status_symbols+="$ZSH_THEME_GIT_PROMPT_ADDED"
-    fi
-
-    # Check for deleted files
-    if [[ -n $(echo "$git_status_output" | grep "^.D") ]]; then
-        status_symbols+="$ZSH_THEME_GIT_PROMPT_DELETED"
-    fi
-
-    # Check for modified files
-    if [[ -n $(echo "$git_status_output" | grep "^.M") ]]; then
-        status_symbols+="$ZSH_THEME_GIT_PROMPT_MODIFIED"
-    fi
-
-    # Check for renamed files
-    if [[ -n $(echo "$git_status_output" | grep "^R") ]]; then
-        status_symbols+="$ZSH_THEME_GIT_PROMPT_RENAMED"
-    fi
-
-    # Check for unmerged files
-    if [[ -n $(echo "$git_status_output" | grep "^\(UU\|DD\|AU\|UA\|UD\|DU\)") ]]; then
-        status_symbols+="$ZSH_THEME_GIT_PROMPT_UNMERGED"
-    fi
-
-    # Check for untracked files
-    if [[ -n $(echo "$git_status_output" | grep "^\?\?") ]]; then
-        status_symbols+="$ZSH_THEME_GIT_PROMPT_UNTRACKED"
-    fi
-
-    # If repo has any changes (dirty) or untracked files
-    if [[ -n "$status_symbols" ]]; then
-        status_symbols="[$status_symbols%{$reset_color%}]"  # Enclose status symbols in square brackets
-        echo "$status_symbols$ZSH_THEME_GIT_PROMPT_DIRTY"  # Append cross outside the brackets with space
-    else
-        echo "[$ZSH_THEME_GIT_PROMPT_CLEAN%{$reset_color%}]"  # Repo is clean
-    fi
-}
-
-
-#function to get git branch name
 function git_prompt_info {
-    git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null
-}
+    local output line
+    local branch="" oid=""
+    local ahead=0 behind=0
+    local staged=0 unstaged=0 untracked=0 conflicted=0
+    local x y
 
+    output=$(command git status \
+        --porcelain=v2 \
+        --branch \
+        --untracked-files=normal 2>/dev/null) || return
 
-function get_git_prompt {
-    if [[ -n $(git rev-parse --is-inside-work-tree 2>/dev/null) ]]; then
-        local git_status="$(git_prompt_status)" 
-        if [[ -n $git_status ]]; then
-            git_status="%{$reset_color%}$git_status%{$reset_color%}"
-        fi
-        
-        local branch_name="$(git_prompt_info)" # Fetch branch name
-        branch_name="%{$slateblue1%}$branch_name" # Add coloring
-        local git_prompt="<${branch_name}$git_status>" # Include branch in the final prompt
-        
-        echo $git_prompt
+    [[ -n "$output" ]] || return
+
+    while IFS= read -r line; do
+        case "$line" in
+            "# branch.head "*)
+                branch=${line#"# branch.head "}
+                ;;
+            "# branch.oid "*)
+                oid=${line#"# branch.oid "}
+                ;;
+            "# branch.ab "*)
+                local -a counts
+                counts=(${=${line#"# branch.ab "}})
+                ahead=${counts[1]#+}
+                behind=${counts[2]#-}
+                ;;
+            "1 "* | "2 "*)
+                x=${line[3]}
+                y=${line[4]}
+                [[ "$x" != "." ]] && staged=1
+                [[ "$y" != "." ]] && unstaged=1
+                ;;
+            "u "*)
+                conflicted=1
+                ;;
+            "? "*)
+                untracked=1
+                ;;
+        esac
+    done <<< "$output"
+
+    [[ "$branch" == "(detached)" ]] && branch="detached"
+
+    # Branch
+    local result="%B%F{045}${branch}%f"
+
+    # Working tree status
+    local changes=""
+
+    (( staged ))     && changes+="%F{121}+"
+    (( unstaged ))   && changes+="%F{121}*"
+    (( untracked ))  && changes+="%F{131}?"
+    (( conflicted )) && changes+="%F{160}!"
+
+    if [[ -n "$changes" ]]; then
+        result+=" %f[${changes}%f]"
+    else
+        result+=" %f[%F{77}✔%f]"
     fi
-}
 
-#function to display git remote branch SHA. Tells also if a local branch is committed to remote.
-function git_prompt_short_sha {
-    # Check if the current directory is inside a Git repository
-    if git rev-parse --is-inside-work-tree &>/dev/null; then
-        # Get the short SHA of the current HEAD
-        local sha=$(git rev-parse --short HEAD 2>/dev/null)
-        if [[ -z $sha ]]; then
-            # No commits in the repository, display '[?]'
-            echo "${ZSH_THEME_GIT_PROMPT_SHA_BEFORE}?${ZSH_THEME_GIT_PROMPT_SHA_AFTER}"
-        else
-            # Display the formatted short SHA
-            echo "${ZSH_THEME_GIT_PROMPT_SHA_BEFORE}${sha}${ZSH_THEME_GIT_PROMPT_SHA_AFTER}"
-        fi
+    # Upstream divergence
+    if (( ahead > 0 || behind > 0 )); then
+        result+=" %f[%F{6}"
+        (( ahead > 0 )) && result+="↑${ahead}"
+        (( ahead > 0 && behind > 0 )) && result+=" "
+        (( behind > 0 )) && result+="↓${behind}"
+        result+="%f]"
     fi
-}
 
-function tf_prompt_info() {
-  # dont show 'default' workspace in home dir
-  [[ "$PWD" != ~ ]] || return
-  # check if in terraform dir and file exists
-  [[ -d .terraform && -r .terraform/environment ]] || return
+    # Commit SHA
+    if [[ -n "$oid" && "$oid" != "(initial)" ]]; then
+        result+=" %f[%F{219}${oid[1,7]}%f]"
+    fi
+
+    # Outer angle brackets
+    print -r -- "%f<${result}%f>"
+
 }
 
 PROMPT+='%{$fg[yellow]%}[%*]'
 PROMPT+='%F{148}[%1~]%{$reset_color%}' #the number before tilde denotes how many directory levels. 1 means current dir.
 PROMPT+=' %(?:%{$yellow1%}➜ :%{$orangered1%}➜ )'
-RPROMPT+='%{$reset_color%}$(get_git_prompt)'
-RPROMPT+=' $(git_prompt_short_sha)'
-RPROMPT+=' $(tf_prompt_info)'
-
 setopt prompt_subst
+RPROMPT='$(git_prompt_info)'
